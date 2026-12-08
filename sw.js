@@ -1,5 +1,5 @@
-const cacheName = 'my-recipes-v1';
-const files = ['./', './index.html', './style.css', './recipes.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './meat.jpg', './fish.jpg', './salads.jpg', './desserts.jpg', './soups.jpg', './baking.jpg', './vegetarian.jpg', './hero.jpg'];
+const cacheName = 'my-recipes-v2';
+const files = ['./', './index.html', './style.css?v=2', './recipes.js?v=2', './manifest.webmanifest', './icon-192.png', './icon-512.png', './meat.jpg', './fish.jpg', './salads.jpg', './desserts.jpg', './soups.jpg', './baking.jpg', './vegetarian.jpg', './hero.jpg'];
 const cacheable = new Set(files.map((file) => new URL(file, self.registration.scope).href));
 
 self.addEventListener('install', (event) => {

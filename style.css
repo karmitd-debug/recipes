@@ -38,10 +38,16 @@ h1, h2, h3, p { margin: 0; }
 [data-food="baking"] { background-image: url("./baking.jpg"); }
 [data-food="vegetarian"] { background-image: url("./vegetarian.jpg"); }
 [data-food="hero"] { background-image: url("./hero.jpg"); }
+[data-food="misc"] {
+  background-image: url("./baking.jpg"), url("./salads.jpg"), url("./desserts.jpg");
+  background-size: 34% 100%;
+  background-position: left center, center center, right center;
+  background-repeat: no-repeat;
+}
 .hero-art { background-color: #f5ab91; }
 .categories, .collection { margin-block: 1.7rem; }
 h2 { font-size: clamp(1.32rem, 3vw, 1.75rem); line-height: 1.16; }
-.tiles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .65rem; margin-top: .9rem; }
+.tiles { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .65rem; margin-top: .9rem; }
 .tile { padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 1rem; background: var(--paper); text-align: center; font-weight: 750; min-width: 0; }
 .tile .food { display: block; aspect-ratio: 1.28; background-color: var(--tone, #fad3ce); }
 .tile-name { display: block; padding: .39rem .15rem; }

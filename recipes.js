@@ -6,6 +6,7 @@ const categories = [
   ['soups', 'מרקים', /מרק|soup|gazpacho/i],
   ['baking', 'מאפים', /מ[אא]פ[הים]|בצק|לחם|חל[הת]|לחמני|עוג[הת]|עוגות|עוגיו?ת|בורקס|פשטיד|מאפין|פיצ[הת]|קרואסון|bread|cake|cookie|pizza|muffin|pastry/i],
   ['vegetarian', 'צמחוני', /צמחוני|טבעוני|טופו|עדשי[םן]|חומוס|קטניות|ירקות|כרובית|vegetarian|vegan|tofu|lentil|chickpea/i],
+  ['misc', 'שונות'],
 ];
 const byId = (id) => document.getElementById(id);
 const editor = byId('editor');
@@ -71,7 +72,8 @@ function suggestionsFrom(title, link, recipeText) {
   const url = recipeUrl(link);
   let path = url?.pathname || '';
   try { path = decodeURIComponent(path); } catch { /* Keep the original path. */ }
-  const matches = categories.filter(([, , rule]) => rule.test([title, path, recipeText].join(' ')));
+  const keywords = [title, path, recipeText].join(' ');
+  const matches = categories.filter(([, , rule]) => rule?.test(keywords));
   return matches.filter(([key]) => key !== 'vegetarian' || !matches.some(([other]) => ['meat', 'fish'].includes(other)));
 }
 
@@ -120,8 +122,10 @@ function initializeCategories() {
 }
 
 function sourceLink(urlText) {
+  const url = recipeUrl(urlText);
+  if (!url) return null;
   const link = element('a', 'פתיחת המתכון במקור');
-  link.href = recipeUrl(urlText).href;
+  link.href = url.href;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   return link;
@@ -160,7 +164,9 @@ function render() {
     heading.append(open);
     card.append(heading, chips(recipe));
     if (recipe.notes) card.append(element('p', recipe.notes.length > 130 ? recipe.notes.slice(0, 130) + '…' : recipe.notes));
-    card.append(sourceLink(recipe.url));
+    const source = sourceLink(recipe.url);
+    if (source) card.append(source);
+    else if (recipe.attachments.length) card.append(element('p', 'מתכון מצולם', 'hint'));
     cards.append(card);
   }
   const empty = byId('empty');
@@ -224,7 +230,9 @@ function openDetails(recipe) {
   showing = recipe;
   byId('detail-title').textContent = recipe.title;
   const body = byId('detail-body');
-  body.replaceChildren(chips(recipe), sourceLink(recipe.url));
+  body.replaceChildren(chips(recipe));
+  const source = sourceLink(recipe.url);
+  if (source) body.append(source);
   for (const [label, value] of [['הערות שלי', recipe.notes], ['טקסט המתכון', recipe.recipe]]) {
     if (!value) continue;
     const section = element('section');
@@ -253,15 +261,18 @@ async function refresh() {
 
 form.onsubmit = async (event) => {
   event.preventDefault();
-  const url = recipeUrl(fields.url.value);
-  if (!url) { formError('הדביקי קישור תקין למתכון.'); fields.url.focus(); return; }
+  const linkText = fields.url.value.trim();
+  const url = recipeUrl(linkText);
+  const recipeText = fields.recipe.value.trim();
+  if (linkText && !url) { formError('הדביקי קישור תקין למתכון או השאירי את השדה ריק.'); fields.url.focus(); return; }
+  if (!url && !recipeText && !attachments.length) { formError('כדי לשמור מתכון, צרפי תמונה או הוסיפי קישור או טקסט.'); return; }
   formError('');
   const record = {
     id: editing?.id || crypto.randomUUID(),
-    title: fields.title.value.trim() || url.hostname.replace(/^www\./, ''),
-    url: url.href,
+    title: fields.title.value.trim() || url?.hostname.replace(/^www\./, '') || (attachments.length ? 'מתכון מצולם' : 'מתכון ללא שם'),
+    url: url?.href || '',
     notes: fields.notes.value.trim(),
-    recipe: fields.recipe.value.trim(),
+    recipe: recipeText,
     tried: fields.tried.checked,
     categories: [...byId('choices').querySelectorAll('input:checked')].map((input) => input.value),
     attachments: [...attachments],
@@ -329,9 +340,12 @@ async function exportRecipes() {
 }
 
 function restoreRecipe(record) {
-  const url = recipeUrl(typeof record?.url === 'string' ? record.url : '');
-  if (!url || typeof record.id !== 'string' || !record.id || typeof record.title !== 'string' ||
+  const linkText = typeof record?.url === 'string' ? record.url.trim() : '';
+  const url = recipeUrl(linkText);
+  if (!record || (linkText && !url) || typeof record.id !== 'string' || !record.id || typeof record.title !== 'string' ||
       !Array.isArray(record.categories) || !Array.isArray(record.attachments)) throw new Error('Invalid recipe');
+  const recipeText = typeof record.recipe === 'string' ? record.recipe : '';
+  if (!url && !recipeText.trim() && !record.attachments.length) throw new Error('Empty recipe');
   const images = record.attachments.map((data) => {
     const match = typeof data === 'string' && /^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/]+={0,2})$/.exec(data);
     if (!match || match[2].length > Math.ceil(maxImageSize / 3) * 4) throw new Error('Invalid image');
@@ -342,9 +356,9 @@ function restoreRecipe(record) {
   return {
     id: record.id,
     title: record.title.slice(0, 150),
-    url: url.href,
+    url: url?.href || '',
     notes: typeof record.notes === 'string' ? record.notes : '',
-    recipe: typeof record.recipe === 'string' ? record.recipe : '',
+    recipe: recipeText,
     tried: record.tried === true,
     categories: categories.map(([key]) => key).filter((key) => record.categories.includes(key)),
     attachments: images,

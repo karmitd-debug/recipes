@@ -7,8 +7,8 @@
   <meta name="description" content="ספר המתכונים האישי שלך">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css">
-  <script src="./recipes.js" type="module"></script>
+  <link rel="stylesheet" href="./style.css?v=2">
+  <script src="./recipes.js?v=2" type="module"></script>
   <title>המתכונים שלי</title>
 </head>
 <body>
@@ -50,13 +50,13 @@
     <form id="recipe-form">
       <header class="dialog-header"><h2 id="editor-title">מתכון חדש</h2><button type="button" class="icon-button" data-close aria-label="סגירה">×</button></header>
       <div class="form-fields">
-        <label>קישור למתכון<input name="url" type="text" inputmode="url" autocomplete="url" placeholder="https://…" dir="ltr" required></label>
+        <label>קישור למתכון (אם יש)<input name="url" type="text" inputmode="url" autocomplete="url" placeholder="https://…" dir="ltr"></label>
         <label>שם המתכון<input name="title" placeholder="למשל, עוגת לימון" maxlength="150"></label>
         <fieldset><legend>קטגוריות</legend><div id="choices" class="choices"></div><p id="suggestions" class="hint" aria-live="polite"></p></fieldset>
         <label class="check"><input type="checkbox" name="tried"> כבר ניסיתי את המתכון</label>
         <label>הערות שלי<textarea name="notes" rows="3" placeholder="שינויים שעשית או דברים לזכור"></textarea></label>
         <label>טקסט המתכון<textarea name="recipe" rows="5" placeholder="אפשר להדביק כאן את המצרכים ואת הוראות ההכנה"></textarea></label>
-        <label>צילומי מסך<input id="pictures" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label>
+        <label>תמונות וצילומי מסך<input id="pictures" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label>
         <div class="attachments" id="attachments"></div>
         <p id="form-error" class="error" role="alert" hidden></p>
       </div>
