@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8f2">
+  <meta name="description" content="ספר המתכונים האישי שלך">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./recipes.js" type="module"></script>
+  <title>המתכונים שלי</title>
+</head>
+<body>
+  <header class="top shell">
+    <span class="brand"><span aria-hidden="true">✦</span> המתכונים שלי</span>
+    <div class="tools">
+      <button type="button" id="install" class="quiet" hidden>התקנה</button>
+      <button type="button" id="backup" class="quiet">גיבוי</button>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>מה מתחשק<br>לבשל היום?</h1>
+        <p>כל המתכונים ששמרת, במקום אחד.</p>
+        <button type="button" class="primary" id="add">＋ מתכון חדש</button>
+      </div>
+      <div class="hero-art food" data-food="hero" aria-hidden="true"></div>
+    </section>
+    <section class="categories" aria-labelledby="categories-title">
+      <h2 id="categories-title">קטגוריות</h2>
+      <div class="tiles" id="tiles" role="group" aria-label="סינון לפי קטגוריה"></div>
+    </section>
+    <section class="collection" aria-labelledby="collection-title">
+      <div class="collection-top">
+        <h2 id="collection-title">כל המתכונים</h2>
+        <span id="count" class="count"></span>
+      </div>
+      <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="חיפוש מתכונים" placeholder="חפשי שם, מרכיב או הערה"></label>
+      <div class="filters" aria-label="סינון לפי ניסיון אישי" role="group">
+        <button type="button" id="reset-category" aria-pressed="true">הכול</button>
+        <button type="button" id="tried-filter" aria-pressed="false">ניסיתי</button>
+      </div>
+      <div class="cards" id="cards"></div>
+      <div class="empty" id="empty" hidden></div>
+    </section>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="recipe-form">
+      <header class="dialog-header"><h2 id="editor-title">מתכון חדש</h2><button type="button" class="icon-button" data-close aria-label="סגירה">×</button></header>
+      <div class="form-fields">
+        <label>קישור למתכון<input name="url" type="text" inputmode="url" autocomplete="url" placeholder="https://…" dir="ltr" required></label>
+        <label>שם המתכון<input name="title" placeholder="למשל, עוגת לימון" maxlength="150"></label>
+        <fieldset><legend>קטגוריות</legend><div id="choices" class="choices"></div><p id="suggestions" class="hint" aria-live="polite"></p></fieldset>
+        <label class="check"><input type="checkbox" name="tried"> כבר ניסיתי את המתכון</label>
+        <label>הערות שלי<textarea name="notes" rows="3" placeholder="שינויים שעשית או דברים לזכור"></textarea></label>
+        <label>טקסט המתכון<textarea name="recipe" rows="5" placeholder="אפשר להדביק כאן את המצרכים ואת הוראות ההכנה"></textarea></label>
+        <label>צילומי מסך<input id="pictures" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label>
+        <div class="attachments" id="attachments"></div>
+        <p id="form-error" class="error" role="alert" hidden></p>
+      </div>
+      <footer class="dialog-footer"><button class="primary" type="submit">שמירה</button><button class="quiet" type="button" data-close>ביטול</button></footer>
+    </form>
+  </dialog>
+  <dialog id="details" aria-labelledby="detail-title">
+    <header class="dialog-header"><h2 id="detail-title"></h2><button type="button" class="icon-button" data-close aria-label="סגירה">×</button></header>
+    <div id="detail-body" class="form-fields"></div>
+    <footer class="dialog-footer"><button type="button" class="quiet" id="edit">עריכה</button><button type="button" class="quiet danger" id="remove">מחיקה</button></footer>
+  </dialog>
+  <dialog id="backup-dialog" aria-labelledby="backup-title">
+    <header class="dialog-header"><h2 id="backup-title">גיבוי המתכונים</h2><button type="button" class="icon-button" data-close aria-label="סגירה">×</button></header>
+    <div class="form-fields">
+      <p>המתכונים וצילומי המסך נשמרים במכשיר הזה. אפשר להוריד עותק ולשחזר אותו בהמשך.</p>
+      <button type="button" class="primary" id="export">הורדת גיבוי</button>
+      <label>שחזור מקובץ גיבוי<input id="import" type="file" accept=".json,application/json"></label>
+      <p class="hint">השחזור יוסיף מתכונים שחסרים באוסף הנוכחי.</p>
+    </div>
+  </dialog>
+  <p class="toast" id="toast" role="status" hidden></p>
+</body>
+</html>
