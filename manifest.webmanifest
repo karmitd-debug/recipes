@@ -9,6 +9,16 @@
   "display": "standalone",
   "background_color": "#fff8f2",
   "theme_color": "#fff8f2",
+  "share_target": {
+    "action": "./share-recipe",
+    "method": "POST",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
   "icons": [
     {
       "src": "./icon-192.png",

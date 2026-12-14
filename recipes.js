@@ -11,6 +11,7 @@ const categories = [
 const byId = (id) => document.getElementById(id);
 const editor = byId('editor');
 const details = byId('details');
+const shareDialog = byId('share-dialog');
 const form = byId('recipe-form');
 const fields = form.elements;
 const maxImageSize = 12 * 1024 * 1024;
@@ -66,6 +67,27 @@ function recipeUrl(text) {
   } catch {
     return null;
   }
+}
+
+function sharedUrl(urlValue, text) {
+  const direct = recipeUrl(urlValue);
+  if (direct) return direct.href;
+  const snippet = text.match(/https?:\/\/[^\s<>"“”]+/iu)?.[0];
+  return recipeUrl(snippet?.replace(/[.,;!׳״»]+$/u, '') || text)?.href || '';
+}
+
+function consumeSharedRecipe() {
+  if (editor.open || details.open || shareDialog.open) return;
+  const payload = new URLSearchParams(location.hash.slice(1));
+  if (payload.get('share') !== '1') return;
+  history.replaceState(history.state, '', location.pathname + location.search);
+  const title = (payload.get('title') || '').trim();
+  const url = sharedUrl(payload.get('url') || '', payload.get('text') || '') || sharedUrl('', title);
+  if (!url) {
+    notify('השיתוף לא כלל קישור למתכון.');
+    return;
+  }
+  openEditor(null, { url, title: sharedUrl('', title) ? '' : title.slice(0, 150) });
 }
 
 function suggestionsFrom(title, link, recipeText) {
@@ -211,14 +233,14 @@ function showAttachments(target, files, editable) {
   });
 }
 
-function openEditor(recipe = null) {
+function openEditor(recipe = null, shared = null) {
   editing = recipe;
   form.reset();
   byId('form-error').hidden = true;
   byId('editor-title').textContent = recipe ? 'עריכת מתכון' : 'מתכון חדש';
   manualCategories = Boolean(recipe);
   attachments = [...(recipe?.attachments || [])];
-  for (const name of ['url', 'title', 'notes', 'recipe']) fields[name].value = recipe?.[name] || '';
+  for (const name of ['url', 'title', 'notes', 'recipe']) fields[name].value = recipe?.[name] || shared?.[name] || '';
   fields.tried.checked = Boolean(recipe?.tried);
   for (const input of byId('choices').querySelectorAll('input')) input.checked = Boolean(recipe?.categories.includes(input.value));
   updateSuggestions();
@@ -406,6 +428,32 @@ for (const dialog of [editor, details]) dialog.addEventListener('close', () => {
   if (!editor.open && !details.open) clearAttachmentUrls();
 });
 byId('add').onclick = () => openEditor();
+byId('share-help').onclick = () => {
+  byId('share-error').hidden = true;
+  shareDialog.showModal();
+};
+byId('read-share').onclick = async () => {
+  const status = byId('share-error');
+  status.hidden = true;
+  let url;
+  try {
+    url = sharedUrl('', await navigator.clipboard.readText());
+  } catch {
+    status.textContent = 'כדי לקלוט קישור, אשרי את בקשת ההדבקה. אפשר גם להדביק אותו בשדה הקישור של מתכון חדש.';
+    status.hidden = false;
+    return;
+  }
+  if (!url) {
+    status.textContent = 'לא נמצא קישור בלוח. בחרי שוב בקיצור השיתוף מתוך הפוסט או האתר.';
+    status.hidden = false;
+    return;
+  }
+  if (!shareDialog.open) return;
+  shareDialog.close();
+  openEditor(null, { url });
+};
+window.addEventListener('hashchange', consumeSharedRecipe);
+for (const dialog of [editor, details, shareDialog]) dialog.addEventListener('close', consumeSharedRecipe);
 byId('search').oninput = render;
 byId('reset-category').onclick = () => { category = ''; triedOnly = false; render(); };
 byId('tried-filter').onclick = () => { triedOnly = !triedOnly; render(); };
@@ -442,6 +490,7 @@ byId('install').onclick = async () => {
 window.addEventListener('appinstalled', () => { byId('install').hidden = true; });
 
 initializeCategories();
+consumeSharedRecipe();
 refresh().catch(() => { render(); notify('לא הצלחנו לפתוח את האוסף המקומי.'); });
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   navigator.serviceWorker.register('./sw.js').catch((error) => console.warn('Offline setup:', error));

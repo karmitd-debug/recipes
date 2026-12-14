@@ -4,11 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff8f2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="description" content="ספר המתכונים האישי שלך">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=2">
-  <script src="./recipes.js?v=2" type="module"></script>
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css?v=3">
+  <script src="./recipes.js?v=3" type="module"></script>
   <title>המתכונים שלי</title>
 </head>
 <body>
@@ -25,6 +27,7 @@
         <h1>מה מתחשק<br>לבשל היום?</h1>
         <p>כל המתכונים ששמרת, במקום אחד.</p>
         <button type="button" class="primary" id="add">＋ מתכון חדש</button>
+        <button type="button" class="quiet share-entry" id="share-help">שמירה משיתוף</button>
       </div>
       <div class="hero-art food" data-food="hero" aria-hidden="true"></div>
     </section>
@@ -75,6 +78,23 @@
       <button type="button" class="primary" id="export">הורדת גיבוי</button>
       <label>שחזור מקובץ גיבוי<input id="import" type="file" accept=".json,application/json"></label>
       <p class="hint">השחזור יוסיף מתכונים שחסרים באוסף הנוכחי.</p>
+    </div>
+  </dialog>
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <header class="dialog-header"><h2 id="share-title">שמירה משיתוף</h2><button type="button" class="icon-button" data-close aria-label="סגירה">×</button></header>
+    <div class="form-fields">
+      <button type="button" class="primary" id="read-share">קליטת קישור מהלוח</button>
+      <p class="error" id="share-error" role="alert" hidden></p>
+      <details>
+        <summary>אייפון — התקנה ושיתוף</summary>
+        <p>פתחי את האתר ב־Safari. בתפריט השיתוף בחרי ״הוספה למסך הבית״ והפעילי ״פתיחה כיישום אינטרנט״ אם האפשרות מופיעה.</p>
+        <p>באפליקציית ״קיצורים״ צרי קיצור בשם ״שמירה למתכונים״, הפעילי ״הצגה בגיליון השיתוף״ והגדירי קבלת כתובות URL וטקסט (או כל סוג קלט). הוסיפי את הפעולה ״העתקה ללוח״ והעבירי אליה את ״קלט הקיצור״.</p>
+        <p>בחרי בקיצור מתפריט השיתוף של האתר או הפוסט. אחר כך פתחי את האפליקציה מהאייקון ובחרי ״שמירה משיתוף״ ואז ״קליטת קישור מהלוח״.</p>
+      </details>
+      <details>
+        <summary>אנדרואיד — שיתוף ישיר</summary>
+        <p>אחרי ההתקנה דרך Chrome, פתחי את תפריט השיתוף שעל המכשיר ובחרי ״המתכונים שלי״. כשהמקור שולח קישור, הטופס ייפתח כשהקישור כבר בפנים.</p>
+      </details>
     </div>
   </dialog>
   <p class="toast" id="toast" role="status" hidden></p>
